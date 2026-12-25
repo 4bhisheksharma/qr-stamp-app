@@ -22,9 +22,24 @@ abstract final class AppColors {
   static const keyTop = Color(0xFFFBFCFA);
   static const keyBottom = Color(0xFFD9DDD7);
   static const keyEdge = Color(0xFF8B918A);
+  static const keyText = soot;
+  static const keyTextOff = Color(0xFF8D938C);
+  static const keyLampOff = Color(0xFFA3AAA2);
+  static const keyPressedTop = Color(0xFFD9DDD6);
+  static const keyPressedBottom = Color(0xFFE9ECE7);
   static const tomato = Color(0xFFCF3426);
+  static const tomatoTop = Color(0xFFDD4B3A);
+  static const tomatoBottom = Color(0xFFC43022);
+  static const tomatoEdge = Color(0xFF7D1A10);
+
+  // Faders
+  static const faderMark = Color(0xFFA5ABA4);
+  static const faderRib = Color(0xFFAEB4AD);
 
   // Lit displays
   static const tube = Color(0xFF0B1812);
   static const phosphor = Color(0xFF8DFFB2);
+
+  /// The scan light while a stamp is being tested.
+  static const idle = Color(0xFF8B939D);
 }

@@ -12,6 +12,9 @@ enum StudioSection {
 
   final String label;
 
+  /// Whether there is anything for [reset] to put back.
+  bool isChanged(StampSettings settings) => reset(settings) != settings;
+
   /// Puts this section's settings back to their defaults and leaves the others alone.
   StampSettings reset(StampSettings settings) {
     const defaults = StampSettings.defaults;

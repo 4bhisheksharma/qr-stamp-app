@@ -28,6 +28,9 @@ abstract final class AppTextStyles {
     color: AppColors.phosphor,
   );
 
+  /// What people type. Larger than the rest, so it is comfortable to edit with a finger.
+  static final input = body.copyWith(fontSize: 16);
+  static final small = body.copyWith(fontSize: 11);
   static final label = body.copyWith(color: AppColors.muted);
   static final button = body.copyWith(fontWeight: FontWeight.w700);
 }

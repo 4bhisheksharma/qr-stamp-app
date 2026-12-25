@@ -1,6 +1,7 @@
 import 'dart:ui';
 
-import 'package:path_parsing/path_parsing.dart';
+import 'package:flutter/widgets.dart' show Matrix4;
+import 'package:qr_stamp/core/graphics/svg_path.dart';
 import 'package:qr_stamp/core/paper/paper_texture.dart';
 import 'package:qr_stamp/features/stamp/data/picture_painting.dart';
 import 'package:qr_stamp/features/stamp/data/print_text.dart';
@@ -17,10 +18,57 @@ class CanvasStampRenderer implements StampRenderer {
   /// detail, most of all in the largest download, so raise this only after testing that size.
   static const _codeGrain = 0.2;
 
+  static const double _washSide = 64;
+  static const double _washBlur = 4.5;
+
   final PaperTexture _texture;
 
   @override
   Future<void> load() => _texture.load();
+
+  @override
+  Path outline(StampArtwork artwork) {
+    final StampScene(:width, :height, :paper) = artwork.scene;
+    final sheet = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(Offset.zero & Size(width, height), Radius.circular(paper.radius)),
+      );
+    if (paper.holes.isEmpty) return sheet;
+    final holes = Path();
+    for (final hole in paper.holes) {
+      holes.addOval(Rect.fromCircle(center: _offset(hole), radius: paper.holeRadius));
+    }
+    return Path.combine(PathOperation.difference, sheet, holes);
+  }
+
+  @override
+  Image wash(StampArtwork artwork) {
+    const box = Rect.fromLTWH(0, 0, _washSide, _washSide);
+    final small = _drawWash((canvas) => paintPicture(canvas, artwork.picture, artwork.look, box));
+
+    // The colours at the edges carry on past them, or the blur would fade out there.
+    final around = box.inflate(_washSide / 2);
+    final endless = Paint()
+      ..shader = ImageShader(small, TileMode.clamp, TileMode.clamp, Matrix4.identity().storage);
+    final blurred = Paint()..imageFilter = ImageFilter.blur(sigmaX: _washBlur, sigmaY: _washBlur);
+    final wash = _drawWash(
+      (canvas) => canvas
+        ..saveLayer(around, blurred)
+        ..drawRect(around, endless)
+        ..restore(),
+    );
+    small.dispose();
+    return wash;
+  }
+
+  static Image _drawWash(void Function(Canvas canvas) draw) {
+    final recorder = PictureRecorder();
+    draw(Canvas(recorder));
+    final drawing = recorder.endRecording();
+    final image = drawing.toImageSync(_washSide.toInt(), _washSide.toInt());
+    drawing.dispose();
+    return image;
+  }
 
   @override
   Future<Image> toImage(StampArtwork artwork, {required double scale, Color? backdrop}) {
@@ -99,7 +147,7 @@ class CanvasStampRenderer implements StampRenderer {
           ..save()
           ..translate(at.x, at.y)
           ..scale(scale)
-          ..drawPath(_parse(path)..fillType = PathFillType.evenOdd, _fill(color))
+          ..drawPath(parseSvgPath(path)..fillType = PathFillType.evenOdd, _fill(color))
           ..restore();
       case DrawText():
         _paintText(canvas, op);
@@ -163,29 +211,4 @@ class CanvasStampRenderer implements StampRenderer {
   );
 
   static Paint _fill(int color) => Paint()..color = Color(color);
-
-  static Path _parse(String svgPath) {
-    final path = Path();
-    writeSvgPathDataToPath(svgPath, _PathWriter(path));
-    return path;
-  }
-}
-
-class _PathWriter extends PathProxy {
-  _PathWriter(this._path);
-
-  final Path _path;
-
-  @override
-  void moveTo(double x, double y) => _path.moveTo(x, y);
-
-  @override
-  void lineTo(double x, double y) => _path.lineTo(x, y);
-
-  @override
-  void cubicTo(double x1, double y1, double x2, double y2, double x3, double y3) =>
-      _path.cubicTo(x1, y1, x2, y2, x3, y3);
-
-  @override
-  void close() => _path.close();
 }

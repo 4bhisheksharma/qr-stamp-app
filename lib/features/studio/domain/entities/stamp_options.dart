@@ -1,29 +1,33 @@
 /// Every choice in the editor. The controls list these directly, so a new option starts here.
 library;
 
+import 'package:qr_stamp/core/widgets/labelled_option.dart';
+
 /// How many dots the code is made of.
-enum CodeDetail {
+enum CodeDetail implements LabelledOption {
   coarse('Coarse'),
   standard('Standard'),
   fine('Fine');
 
   const CodeDetail(this.label);
 
+  @override
   final String label;
 }
 
 /// The pictures that come with the app.
-enum SamplePicture {
+enum SamplePicture implements LabelledOption {
   dunes('Dunes'),
   bloom('Bloom'),
   tide('Tide');
 
   const SamplePicture(this.label);
 
+  @override
   final String label;
 }
 
-enum DotShape {
+enum DotShape implements LabelledOption {
   circle('Round'),
   square('Square'),
   diamond('Diamond'),
@@ -31,20 +35,22 @@ enum DotShape {
 
   const DotShape(this.label);
 
+  @override
   final String label;
 }
 
-enum FrameStyle {
+enum FrameStyle implements LabelledOption {
   stamp('Stamp'),
   card('Card'),
   bare('Code only');
 
   const FrameStyle(this.label);
 
+  @override
   final String label;
 }
 
-enum InkColor {
+enum InkColor implements LabelledOption {
   black('Black', 0xFF1B1A1F),
   navy('Navy', 0xFF1C2F7A),
   oxblood('Oxblood', 0xFF7D1128),
@@ -53,11 +59,12 @@ enum InkColor {
 
   const InkColor(this.label, this.argb);
 
+  @override
   final String label;
   final int argb;
 }
 
-enum PaperColor {
+enum PaperColor implements LabelledOption {
   white('White', 0xFFFFFFFF),
   vanilla('Vanilla', 0xFFFFF3CF),
   rose('Rose', 0xFFFFE1E6),
@@ -66,6 +73,7 @@ enum PaperColor {
 
   const PaperColor(this.label, this.argb);
 
+  @override
   final String label;
   final int argb;
 }

@@ -31,6 +31,11 @@ enum NumberField implements StampField {
   /// How a value reads on the slider's display.
   final String Function(double value) format;
 
+  /// How far along its slider a value is, from 0 to 1.
+  double positionOf(double value) => (value - min) / (max - min);
+
+  double valueAt(double position) => min + position * (max - min);
+
   /// The nearest value the slider can stop at.
   double snap(double value) {
     final steps = ((value.clamp(min, max) - min) / step).round();

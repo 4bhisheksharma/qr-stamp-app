@@ -17,7 +17,7 @@ class PaperBackground extends StatelessWidget {
         future: texture.load(),
         builder: (context, loading) => CustomPaint(
           painter: loading.connectionState == ConnectionState.done && !loading.hasError
-              ? _GrainPainter(texture)
+              ? GrainPainter(texture)
               : null,
           child: child,
         ),
@@ -26,8 +26,9 @@ class PaperBackground extends StatelessWidget {
   }
 }
 
-class _GrainPainter extends CustomPainter {
-  const _GrainPainter(this.texture);
+/// Lays the page's grain over whatever is below. The texture has to be loaded.
+class GrainPainter extends CustomPainter {
+  const GrainPainter(this.texture);
 
   /// Soft enough that small labels stay easy to read.
   static const _strength = 0.5;
@@ -39,5 +40,5 @@ class _GrainPainter extends CustomPainter {
       canvas.drawRect(Offset.zero & size, texture.paint(strength: _strength));
 
   @override
-  bool shouldRepaint(_GrainPainter old) => old.texture != texture;
+  bool shouldRepaint(GrainPainter old) => old.texture != texture;
 }

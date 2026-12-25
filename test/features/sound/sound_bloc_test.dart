@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:qr_stamp/core/audio/sound_effect.dart';
 import 'package:qr_stamp/features/sound/presentation/bloc/sound_bloc.dart';
 
 import '../../helpers/mocks.dart';
@@ -14,7 +15,10 @@ void main() {
       ..add(const SoundToggled())
       ..add(const SoundToggled()),
     expect: () => const [SoundState(enabled: false), SoundState()],
-    verify: (_) =>
-        verifyInOrder([() => player.setMuted(muted: true), () => player.setMuted(muted: false)]),
+    verify: (_) => verifyInOrder([
+      () => player.setMuted(muted: true),
+      () => player.setMuted(muted: false),
+      () => player.play(SoundEffect.key),
+    ]),
   );
 }

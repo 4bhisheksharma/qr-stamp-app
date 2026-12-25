@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:qr_stamp/features/stamp/domain/entities/stamp_artwork.dart';
 import 'package:qr_stamp/features/stamp/domain/services/stamp_renderer.dart';
 
-/// The stamp, as large as fits in the space it is given.
+/// The stamp and its shadow, as large as fits in the space it is given.
 class StampView extends StatelessWidget {
   const StampView({required this.artwork, super.key});
 
@@ -11,16 +11,22 @@ class StampView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scene = artwork.scene;
-    return Semantics(
-      image: true,
-      label: 'Preview of a QR code that opens ${artwork.link}',
-      child: FittedBox(
-        child: RepaintBoundary(
-          child: CustomPaint(
-            size: Size(scene.width, scene.height),
-            painter: _StampPainter(context.read<StampRenderer>(), artwork),
-            isComplex: true,
+    final renderer = context.read<StampRenderer>();
+    return Center(
+      child: AspectRatio(
+        aspectRatio: artwork.scene.width / artwork.scene.height,
+        child: Semantics(
+          image: true,
+          label: 'Preview of a QR code that opens ${artwork.link}',
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // On its own layer, because it rarely changes and blurring takes time.
+              RepaintBoundary(child: CustomPaint(painter: _ShadowPainter(renderer, artwork))),
+              RepaintBoundary(
+                child: CustomPaint(painter: _StampPainter(renderer, artwork), isComplex: true),
+              ),
+            ],
           ),
         ),
       ),
@@ -35,8 +41,51 @@ class _StampPainter extends CustomPainter {
   final StampArtwork artwork;
 
   @override
-  void paint(Canvas canvas, Size size) => renderer.paint(canvas, artwork);
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / artwork.scene.width);
+    renderer.paint(canvas, artwork);
+  }
 
   @override
   bool shouldRepaint(_StampPainter old) => old.artwork != artwork || old.renderer != renderer;
+}
+
+/// A tight shadow where the paper touches the page, and a wide one below it.
+class _ShadowPainter extends CustomPainter {
+  const _ShadowPainter(this.renderer, this.artwork);
+
+  static const _shadows = [
+    (offset: Offset(0, 1), blur: 2.0, color: Color(0x4016191D)),
+    (offset: Offset(0, 14), blur: 28.0, color: Color(0x4716191D)),
+  ];
+
+  final StampRenderer renderer;
+  final StampArtwork artwork;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / artwork.scene.width;
+    final outline = renderer
+        .outline(artwork)
+        .transform(Matrix4.diagonal3Values(scale, scale, 1).storage);
+    for (final (:offset, :blur, :color) in _shadows.reversed) {
+      canvas.drawPath(
+        outline.shift(offset),
+        Paint()
+          ..color = color
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur),
+      );
+    }
+  }
+
+  /// Only the shape of the paper matters.
+  @override
+  bool shouldRepaint(_ShadowPainter old) {
+    final now = artwork.scene;
+    final before = old.artwork.scene;
+    return now.height != before.height ||
+        now.paper.radius != before.paper.radius ||
+        now.paper.holeRadius != before.paper.holeRadius ||
+        now.paper.holes.length != before.paper.holes.length;
+  }
 }
