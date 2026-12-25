@@ -43,33 +43,46 @@ class CanvasPictureSampler implements PictureSampler {
 }
 
 /// Average brightness under each module after [tone] is applied to the RGBA [pixels] of a square.
+///
+/// This visits every pixel for every step of a slider. So it works with whole numbers, in steps of
+/// 1/65536, and spells out what would otherwise be small helpers. Those make it many times slower.
 Float32List averageBrightness(Uint8List pixels, int side, List<double> tone, int modules) {
-  final averages = Float32List(modules * modules);
-  int edge(int index) => min(side, (index * side / modules).round());
-  int channel(int row, int red, int green, int blue) =>
-      (tone[row] * red + tone[row + 1] * green + tone[row + 2] * blue + tone[row + 4])
-          .clamp(0, 255)
-          .round();
+  int whole(double value) => (value * 65536).round();
+  final (rr, rg, rb, r0) = (whole(tone[0]), whole(tone[1]), whole(tone[2]), whole(tone[4] + 0.5));
+  final (gr, gg, gb, g0) = (whole(tone[5]), whole(tone[6]), whole(tone[7]), whole(tone[9] + 0.5));
+  final (br, bg, bb, b0) = (
+    whole(tone[10]),
+    whole(tone[11]),
+    whole(tone[12]),
+    whole(tone[14] + 0.5),
+  );
+  final edges = [for (var i = 0; i <= modules; i++) min(side, (i * side / modules).round())];
 
+  final averages = Float32List(modules * modules);
   for (var row = 0; row < modules; row++) {
     for (var col = 0; col < modules; col++) {
-      var total = 0.0;
-      var count = 0;
-      for (var y = edge(row); y < edge(row + 1); y++) {
-        for (var x = edge(col); x < edge(col + 1); x++) {
-          final index = (y * side + x) * 4;
-          final red = pixels[index];
-          final green = pixels[index + 1];
-          final blue = pixels[index + 2];
-          total += PictureLook.luma(
-            channel(0, red, green, blue),
-            channel(5, red, green, blue),
-            channel(10, red, green, blue),
-          );
-          count++;
+      final left = edges[col];
+      final right = edges[col + 1];
+      // Whole numbers per channel, as a screen would show them.
+      var red = 0;
+      var green = 0;
+      var blue = 0;
+      for (var y = edges[row]; y < edges[row + 1]; y++) {
+        var index = (y * side + left) * 4;
+        for (var x = left; x < right; x++, index += 4) {
+          final r = pixels[index];
+          final g = pixels[index + 1];
+          final b = pixels[index + 2];
+          final newRed = (rr * r + rg * g + rb * b + r0) >> 16;
+          final newGreen = (gr * r + gg * g + gb * b + g0) >> 16;
+          final newBlue = (br * r + bg * g + bb * b + b0) >> 16;
+          red += newRed < 0 ? 0 : (newRed > 255 ? 255 : newRed);
+          green += newGreen < 0 ? 0 : (newGreen > 255 ? 255 : newGreen);
+          blue += newBlue < 0 ? 0 : (newBlue > 255 ? 255 : newBlue);
         }
       }
-      averages[row * modules + col] = total / count / 255;
+      final count = (right - left) * (edges[row + 1] - edges[row]);
+      averages[row * modules + col] = PictureLook.luma(red, green, blue) / count / 255;
     }
   }
   return averages;

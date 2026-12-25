@@ -24,6 +24,10 @@ const _windows = [
   Size(390, 844),
   Size(439, 780),
   Size(560, 700),
+  Size(561, 900),
+  Size(600, 960),
+  Size(739, 1000),
+  Size(740, 1000),
   Size(640, 360),
   Size(740, 360),
   Size(844, 390),
@@ -106,6 +110,9 @@ void main() {
         await editor.tap(control(step.isLast ? 'Done' : 'Next'));
       }
       expect(find.byType(GuideCard), findsNothing);
+      await editor.tap(find.text('Privacy'));
+      expect(find.text('Your privacy'), findsOneWidget);
+      await editor.tap(find.text('Close'));
       // Anything that did not fit would have been reported by now.
       expect(tester.takeException(), isNull);
       await tester.pump(NoticeBloc.visibleFor);

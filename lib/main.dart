@@ -15,6 +15,7 @@ import 'package:qr_stamp/features/print/data/device_file_delivery.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (kDebugMode) Bloc.observer = const ErrorLog();
+  if (kReleaseMode) debugPrint = (_, {wrapWidth}) {};
   LicenseRegistry.addLicense(_fontLicenses);
 
   final soundPlayer = SoLoudSoundPlayer();

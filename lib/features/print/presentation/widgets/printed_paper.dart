@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:qr_stamp/core/graphics/draw_image.dart';
+import 'package:qr_stamp/core/widgets/cached_paint.dart';
 import 'package:qr_stamp/features/print/domain/entities/print_settings.dart';
 import 'package:qr_stamp/features/print/domain/entities/sheet_layout.dart';
 import 'package:qr_stamp/features/stamp/domain/entities/stamp_artwork.dart';
@@ -110,13 +111,19 @@ class _PrintedPaperState extends State<PrintedPaper> {
     };
     return AspectRatio(
       aspectRatio: size.width / size.height,
-      child: CustomPaint(painter: _PaperPainter(_image, hasShadow: widget.hasShadow)),
+      child: CachedPaint(
+        painter: _PaperPainter(_image, hasShadow: widget.hasShadow),
+        margin: widget.hasShadow ? _PaperPainter.shadowReach : 0,
+      ),
     );
   }
 }
 
 class _PaperPainter extends CustomPainter {
   const _PaperPainter(this.image, {required this.hasShadow});
+
+  /// How far the shadow shows past the paper.
+  static const double shadowReach = 9;
 
   final ui.Image? image;
   final bool hasShadow;

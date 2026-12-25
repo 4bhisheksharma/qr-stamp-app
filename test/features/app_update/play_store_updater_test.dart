@@ -22,7 +22,7 @@ void main() {
           'immediateAllowed': true,
           'flexibleAllowed': isAllowed,
           'installStatus': installStatus,
-          'packageName': 'np.com.abhisheksharma.qr_stamp',
+          'packageName': 'np.com.abhisheksharma.qrstamp',
           'updatePriority': 0,
         },
       );

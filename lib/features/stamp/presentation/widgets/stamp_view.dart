@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:qr_stamp/core/widgets/cached_paint.dart';
 import 'package:qr_stamp/features/stamp/domain/entities/stamp_artwork.dart';
 import 'package:qr_stamp/features/stamp/domain/services/stamp_renderer.dart';
 
@@ -21,11 +22,12 @@ class StampView extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // On its own layer, because it rarely changes and blurring takes time.
-              RepaintBoundary(child: CustomPaint(painter: _ShadowPainter(renderer, artwork))),
-              RepaintBoundary(
-                child: CustomPaint(painter: _StampPainter(renderer, artwork), isComplex: true),
+              CachedPaint(
+                painter: _ShadowPainter(renderer, artwork),
+                margin: _ShadowPainter.reach,
+                maxPixelRatio: 1,
               ),
+              CachedPaint(painter: _StampPainter(renderer, artwork)),
             ],
           ),
         ),
@@ -53,6 +55,9 @@ class _StampPainter extends CustomPainter {
 /// A tight shadow where the paper touches the page, and a wide one below it.
 class _ShadowPainter extends CustomPainter {
   const _ShadowPainter(this.renderer, this.artwork);
+
+  /// How far the widest shadow shows past the paper.
+  static const double reach = 80;
 
   static const _shadows = [
     (offset: Offset(0, 1), blur: 2.0, color: Color(0x4016191D)),

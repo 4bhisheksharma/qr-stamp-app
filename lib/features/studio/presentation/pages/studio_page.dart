@@ -16,7 +16,7 @@ import 'package:qr_stamp/features/notice/presentation/widgets/notice_banner.dart
 import 'package:qr_stamp/features/print/presentation/widgets/print_bay.dart';
 import 'package:qr_stamp/features/stamp/presentation/widgets/stamp_stage.dart';
 import 'package:qr_stamp/features/studio/domain/entities/studio_section.dart';
-import 'package:qr_stamp/features/studio/presentation/widgets/credit.dart';
+import 'package:qr_stamp/features/studio/presentation/widgets/small_print.dart';
 import 'package:qr_stamp/features/studio/presentation/widgets/section_deck.dart';
 import 'package:qr_stamp/features/studio/presentation/widgets/section_tabs.dart';
 import 'package:qr_stamp/features/studio/presentation/widgets/sections/dots_section.dart';
@@ -268,7 +268,7 @@ class _Footer extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
       decoration: const BoxDecoration(border: Border(top: _line)),
-      child: const Center(heightFactor: 1, child: Credit()),
+      child: const Center(heightFactor: 1, child: SmallPrint()),
     );
   }
 }

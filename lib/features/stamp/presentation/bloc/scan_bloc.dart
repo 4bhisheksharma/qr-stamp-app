@@ -14,7 +14,8 @@ class ScanBloc extends Bloc<ScanEvent, ScanState> {
     on<ScanRequested>(_onRequested, transformer: restartable());
   }
 
-  static const _settleTime = Duration(milliseconds: 220);
+  /// Longer than the stamp's own movement, which testing would otherwise hold up.
+  static const _settleTime = Duration(milliseconds: 300);
 
   final ScanChecker _checker;
 

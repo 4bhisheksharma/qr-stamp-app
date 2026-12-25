@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/widgets.dart';
 
 /// A [BoxDecoration] that can also have shadows on its inside, which make it look pressed in.
@@ -38,13 +40,47 @@ class _InsetPainter extends BoxPainter {
   final InsetDecoration _decoration;
   final BoxPainter _surface;
 
+  /// The blurred insets as an image, because blurring them again for every frame is slow.
+  ui.Image? _blurred;
+  Size? _blurredSize;
+  double? _blurredRatio;
+
   @override
   void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
     _surface.paint(canvas, offset, configuration);
-    final edge = RRect.fromRectAndRadius(
-      offset & configuration.size!,
-      Radius.circular(_decoration.radius),
+    final size = configuration.size!;
+    if (size.isEmpty) return;
+    if (_decoration.insets.every((shadow) => shadow.blurRadius == 0)) {
+      return _paintInsets(canvas, offset & size);
+    }
+    final ratio = configuration.devicePixelRatio ?? 1;
+    if (size != _blurredSize || ratio != _blurredRatio) {
+      _blurred?.dispose();
+      _blurred = _drawBlurred(size, ratio);
+      _blurredSize = size;
+      _blurredRatio = ratio;
+    }
+    final image = _blurred!;
+    final pixels = Size(image.width.toDouble(), image.height.toDouble());
+    canvas.drawImageRect(
+      image,
+      Offset.zero & pixels,
+      offset & pixels / ratio,
+      Paint()..filterQuality = FilterQuality.low,
     );
+  }
+
+  ui.Image _drawBlurred(Size size, double ratio) {
+    final recorder = ui.PictureRecorder();
+    _paintInsets(Canvas(recorder)..scale(ratio), Offset.zero & size);
+    final picture = recorder.endRecording();
+    final image = picture.toImageSync((size.width * ratio).ceil(), (size.height * ratio).ceil());
+    picture.dispose();
+    return image;
+  }
+
+  void _paintInsets(Canvas canvas, Rect box) {
+    final edge = RRect.fromRectAndRadius(box, Radius.circular(_decoration.radius));
     canvas
       ..save()
       ..clipRRect(edge);
@@ -63,6 +99,7 @@ class _InsetPainter extends BoxPainter {
   @override
   void dispose() {
     _surface.dispose();
+    _blurred?.dispose();
     super.dispose();
   }
 }

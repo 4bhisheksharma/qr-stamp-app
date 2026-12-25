@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:isolate';
 import 'dart:typed_data';
 import 'dart:ui';
 
@@ -17,9 +18,10 @@ class PaperTexture {
   Future<void> load() => _loading ??= _load();
 
   Future<void> _load() async {
+    // Working out the grain takes long enough to hold up the first screen.
     final decoded = Completer<Image>();
     decodeImageFromPixels(
-      PaperGrain.draw(),
+      await Isolate.run(PaperGrain.draw),
       PaperGrain.side,
       PaperGrain.side,
       PixelFormat.rgba8888,

@@ -17,7 +17,7 @@ import 'package:qr_stamp/features/guide/presentation/widgets/guide_dialog.dart';
 import 'package:qr_stamp/features/sound/presentation/bloc/sound_bloc.dart';
 import 'package:qr_stamp/features/studio/presentation/bloc/section_bloc.dart';
 import 'package:qr_stamp/features/studio/presentation/bloc/studio_bloc.dart';
-import 'package:qr_stamp/features/studio/presentation/widgets/credit.dart';
+import 'package:qr_stamp/features/studio/presentation/widgets/small_print.dart';
 
 /// The name of the app, and the buttons that act on the whole design.
 class StudioHeader extends StatelessWidget {
@@ -45,7 +45,7 @@ class StudioHeader extends StatelessWidget {
     final width = window.width;
     final isSideways = layout == WindowLayout.sideways;
     // A phone on its side also shows the credit up here.
-    final hasWords = width > (isSideways ? 1023 : 560);
+    final hasWords = width >= (isSideways ? 1024 : 740);
     final hasName = width >= (isSideways ? 740 : 440);
     final isTight = width <= 560;
     final padding = isTight ? 9.0 : 12.0;
@@ -77,7 +77,7 @@ class StudioHeader extends StatelessWidget {
             child: isSideways
                 ? const Padding(
                     padding: EdgeInsets.only(left: 10),
-                    child: Align(alignment: Alignment.centerLeft, child: Credit()),
+                    child: Align(alignment: Alignment.centerLeft, child: SmallPrint()),
                   )
                 : const SizedBox(),
           ),

@@ -1,7 +1,7 @@
 name: qr_stamp
 description: "Turn a link and a picture into a QR code stamp."
 publish_to: 'none'
-version: 0.0.1+1
+version: 1.0.1+1
 
 environment:
   sdk: ^3.14.0

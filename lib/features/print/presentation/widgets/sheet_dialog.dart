@@ -2,11 +2,10 @@ import 'dart:math';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:qr_stamp/core/motion/app_motion.dart';
 import 'package:qr_stamp/core/theme/app_colors.dart';
 import 'package:qr_stamp/core/theme/app_text_styles.dart';
 import 'package:qr_stamp/core/widgets/latch_keys.dart';
-import 'package:qr_stamp/core/widgets/paper_card.dart';
+import 'package:qr_stamp/core/widgets/paper_dialog.dart';
 import 'package:qr_stamp/core/widgets/push_key.dart';
 import 'package:qr_stamp/core/widgets/rocker_switch.dart';
 import 'package:qr_stamp/features/print/domain/entities/print_settings.dart';
@@ -17,96 +16,57 @@ import 'package:qr_stamp/features/stamp/domain/entities/stamp_artwork.dart';
 
 /// Sets up a page of copies. True when the person wants to print it.
 Future<bool> showSheetDialog(BuildContext context, StampArtwork artwork) async {
-  final isAgreed = await showGeneralDialog<bool>(
-    context: context,
-    barrierDismissible: true,
-    barrierLabel: 'Close',
-    barrierColor: const Color(0x7316191D),
-    transitionDuration: AppMotion.duration(context, const Duration(milliseconds: 200)),
-    transitionBuilder: (context, animation, _, child) {
-      final shown = Curves.easeOut.transform(animation.value);
-      return Opacity(
-        opacity: shown,
-        child: Transform.translate(
-          offset: Offset(0, 10 * (1 - shown)),
-          child: Transform.scale(scale: 0.98 + 0.02 * shown, child: child),
-        ),
-      );
-    },
-    pageBuilder: (context, _, _) => SheetDialog(artwork: artwork),
-  );
+  final isAgreed = await showPaperDialog<bool>(context, (_) => SheetDialog(artwork: artwork));
   return isAgreed ?? false;
 }
 
 class SheetDialog extends StatelessWidget {
   const SheetDialog({required this.artwork, super.key});
 
-  static const double _margin = 12;
-  static const double _maxWidth = 660;
-
-  /// Up to this screen width, the page is shown below the options instead of beside them.
-  static const double _narrow = 600;
-
   final StampArtwork artwork;
 
   @override
   Widget build(BuildContext context) {
     final screen = MediaQuery.sizeOf(context);
-    final isNarrow = screen.width <= _narrow;
+    // The page goes below the options when there is no room beside them.
+    final isNarrow = PaperDialog.isNarrow(context);
     final options = _Options(artwork: artwork);
     final page = _Page(
       artwork: artwork,
       height: isNarrow ? min(170, screen.height * 0.24) : min(360, screen.height * 0.6),
     );
-    return SafeArea(
-      minimum: const EdgeInsets.all(_margin),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: _maxWidth),
-          child: PaperCard(
-            radius: 14,
-            shadow: const BoxShadow(
-              color: Color(0x4D16191D),
-              offset: Offset(0, 24),
-              blurRadius: 54,
-            ),
-            padding: isNarrow ? 16 : 22,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    'Set up your sheet',
-                    style: AppTextStyles.heading.copyWith(fontSize: 20),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Flexible(
-                  child: SingleChildScrollView(
-                    child: isNarrow
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            spacing: 14,
-                            children: [options, page],
-                          )
-                        : Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: 24,
-                            children: [
-                              Expanded(flex: 23, child: options),
-                              Expanded(flex: 20, child: page),
-                            ],
-                          ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                const _Actions(),
-              ],
+    return PaperDialog(
+      maxWidth: 660,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text('Set up your sheet', style: AppTextStyles.heading.copyWith(fontSize: 20)),
+          ),
+          const SizedBox(height: 16),
+          Flexible(
+            child: SingleChildScrollView(
+              child: isNarrow
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 14,
+                      children: [options, page],
+                    )
+                  : Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 24,
+                      children: [
+                        Expanded(flex: 23, child: options),
+                        Expanded(flex: 20, child: page),
+                      ],
+                    ),
             ),
           ),
-        ),
+          const SizedBox(height: 20),
+          const _Actions(),
+        ],
       ),
     );
   }

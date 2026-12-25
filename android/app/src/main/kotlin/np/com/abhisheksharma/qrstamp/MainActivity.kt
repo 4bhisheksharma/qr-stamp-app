@@ -1,4 +1,4 @@
-package np.com.abhisheksharma.qr_stamp
+package np.com.abhisheksharma.qrstamp
 
 import android.graphics.Rect
 import android.os.Build
