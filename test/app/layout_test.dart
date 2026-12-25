@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_stamp/core/layout/window_layout.dart';
 import 'package:qr_stamp/core/widgets/lever.dart';
+import 'package:qr_stamp/features/guide/domain/entities/guide_step.dart';
+import 'package:qr_stamp/features/guide/presentation/widgets/guide_card.dart';
 import 'package:qr_stamp/features/notice/presentation/bloc/notice_bloc.dart';
 import 'package:qr_stamp/features/pictures/domain/repositories/own_picture_repository.dart';
 import 'package:qr_stamp/features/pictures/presentation/bloc/pictures_bloc.dart';
@@ -94,6 +96,16 @@ void main() {
       tester.view.viewInsets = FakeViewPadding(bottom: window.height * 0.5);
       await editor.settle();
       await visitEveryTab();
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await editor.settle();
+      await editor.tap(control('How to use'));
+      final screen = Offset.zero & window;
+      for (final step in GuideStep.values) {
+        final card = tester.getRect(find.byType(GuideCard));
+        expect(screen.expandToInclude(card), screen, reason: 'the card of $step has to fit');
+        await editor.tap(control(step.isLast ? 'Done' : 'Next'));
+      }
+      expect(find.byType(GuideCard), findsNothing);
       // Anything that did not fit would have been reported by now.
       expect(tester.takeException(), isNull);
       await tester.pump(NoticeBloc.visibleFor);

@@ -14,5 +14,7 @@
          This Theme is only used starting with V2 of Flutter's Android embedding. -->
     <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowBackground">@color/page</item>
+        <!-- The app outlines the control that a keyboard is on, so the whole screen needs no frame. -->
+        <item name="android:defaultFocusHighlightEnabled">false</item>
     </style>
 </resources>

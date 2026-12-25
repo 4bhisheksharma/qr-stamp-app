@@ -20,11 +20,19 @@ class PressState {
 /// The behaviour that every button-like control shares: taps, mouse, keyboard and screen readers.
 /// How it looks is up to [builder], which also describes it to screen readers.
 class Pressable extends StatefulWidget {
-  const Pressable({required this.onPressed, required this.builder, super.key});
+  const Pressable({
+    required this.onPressed,
+    required this.builder,
+    this.autofocus = false,
+    super.key,
+  });
 
   /// Null when it cannot be pressed.
   final VoidCallback? onPressed;
   final Widget Function(BuildContext context, PressState state) builder;
+
+  /// Whether a keyboard starts here when a dialog opens.
+  final bool autofocus;
 
   @override
   State<Pressable> createState() => _PressableState();
@@ -76,6 +84,7 @@ class _PressableState extends State<Pressable> with SingleTickerProviderStateMix
         onTap: onPressed,
         child: FocusableActionDetector(
           enabled: isEnabled,
+          autofocus: widget.autofocus,
           mouseCursor: isEnabled ? SystemMouseCursors.click : SystemMouseCursors.forbidden,
           onShowFocusHighlight: (isFocused) => setState(() => _isFocused = isFocused),
           onShowHoverHighlight: (isHovered) => setState(() => _isHovered = isHovered),

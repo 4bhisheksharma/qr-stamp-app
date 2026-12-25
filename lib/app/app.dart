@@ -5,6 +5,9 @@ import 'package:qr_stamp/core/constants/app_info.dart';
 import 'package:qr_stamp/core/paper/paper_texture.dart';
 import 'package:qr_stamp/core/pictures/picture_chooser.dart';
 import 'package:qr_stamp/core/theme/app_theme.dart';
+import 'package:qr_stamp/features/app_update/domain/services/app_updater.dart';
+import 'package:qr_stamp/features/app_update/presentation/bloc/app_update_bloc.dart';
+import 'package:qr_stamp/features/guide/presentation/widgets/guide_target.dart';
 import 'package:qr_stamp/features/notice/presentation/bloc/notice_bloc.dart';
 import 'package:qr_stamp/features/pictures/domain/repositories/own_picture_repository.dart';
 import 'package:qr_stamp/features/pictures/presentation/bloc/pictures_bloc.dart';
@@ -44,6 +47,7 @@ class QrStampApp extends StatelessWidget {
     required this.pictureChooser,
     required this.ownPictures,
     required this.fileDelivery,
+    required this.appUpdater,
     super.key,
   });
 
@@ -51,6 +55,7 @@ class QrStampApp extends StatelessWidget {
   final PictureChooser pictureChooser;
   final OwnPictureRepository ownPictures;
   final FileDelivery fileDelivery;
+  final AppUpdater appUpdater;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +63,7 @@ class QrStampApp extends StatelessWidget {
       providers: [
         RepositoryProvider<SoundPlayer>.value(value: soundPlayer),
         RepositoryProvider(create: (_) => PaperTexture()),
+        RepositoryProvider(create: (_) => GuideTargets()),
         RepositoryProvider<PictureRepository>(create: (_) => StampPictureRepository(ownPictures)),
         RepositoryProvider<StampRenderer>(
           create: (context) => CanvasStampRenderer(context.read<PaperTexture>()),
@@ -103,6 +109,9 @@ class QrStampApp extends StatelessWidget {
             ),
           ),
           BlocProvider(create: (_) => CollectBloc(delivery: fileDelivery)),
+          BlocProvider(
+            create: (_) => AppUpdateBloc(updater: appUpdater)..add(const AppUpdateChecked()),
+          ),
         ],
         child: MaterialApp(
           title: AppInfo.name,

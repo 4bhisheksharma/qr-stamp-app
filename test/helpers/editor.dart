@@ -16,6 +16,7 @@ import 'package:qr_stamp/features/studio/presentation/bloc/studio_bloc.dart';
 import 'package:qr_stamp/features/studio/presentation/pages/studio_page.dart';
 import 'package:qr_stamp/features/studio/presentation/widgets/section_tabs.dart';
 
+import 'fake_app_updater.dart';
 import 'fake_file_delivery.dart';
 import 'fake_picture_chooser.dart';
 import 'mocks.dart';
@@ -28,6 +29,7 @@ class Editor {
   final player = MockSoundPlayer();
   final chooser = FakePictureChooser();
   final delivery = FakeFileDelivery();
+  final updater = FakeAppUpdater();
   final folder = Directory.systemTemp.createTempSync('qr_stamp_test');
 
   T _bloc<T extends StateStreamableSource<Object?>>() =>
@@ -50,6 +52,7 @@ class Editor {
         pictureChooser: chooser,
         ownPictures: FileOwnPictureRepository(openFolder: () async => folder),
         fileDelivery: delivery,
+        appUpdater: updater,
       ),
     );
     await waitForScan();

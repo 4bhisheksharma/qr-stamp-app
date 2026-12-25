@@ -9,6 +9,9 @@ import 'package:qr_stamp/core/paper/paper_texture.dart';
 import 'package:qr_stamp/core/platform/edge_drag_area.dart';
 import 'package:qr_stamp/core/theme/app_colors.dart';
 import 'package:qr_stamp/core/widgets/paper_background.dart';
+import 'package:qr_stamp/features/app_update/presentation/widgets/update_banner.dart';
+import 'package:qr_stamp/features/guide/domain/entities/guide_step.dart';
+import 'package:qr_stamp/features/guide/presentation/widgets/guide_target.dart';
 import 'package:qr_stamp/features/notice/presentation/widgets/notice_banner.dart';
 import 'package:qr_stamp/features/print/presentation/widgets/print_bay.dart';
 import 'package:qr_stamp/features/stamp/presentation/widgets/stamp_stage.dart';
@@ -59,7 +62,7 @@ class StudioPage extends StatelessWidget {
                 top: _noticeTop,
                 left: 16,
                 right: 16,
-                child: Center(heightFactor: 1, child: NoticeBanner()),
+                child: Column(spacing: 8, children: [NoticeBanner(), UpdateBanner()]),
               ),
             ],
           ),
@@ -99,6 +102,14 @@ class _Editor extends StatelessWidget {
   }
 }
 
+class _Stage extends StatelessWidget {
+  const _Stage();
+
+  @override
+  Widget build(BuildContext context) =>
+      const GuideTarget(steps: [GuideStep.preview], child: StampStage());
+}
+
 class _WideWorkspace extends StatelessWidget {
   const _WideWorkspace();
 
@@ -115,10 +126,10 @@ class _WideWorkspace extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: StampStage()),
+              Expanded(child: _Stage()),
               DecoratedBox(
                 decoration: BoxDecoration(border: Border(top: _line)),
-                child: PrintBay(),
+                child: GuideTarget(steps: [GuideStep.print], child: PrintBay()),
               ),
             ],
           ),
@@ -154,7 +165,10 @@ class _SidePanel extends StatelessWidget {
             for (final (index, section) in sections.indexed)
               DecoratedBox(
                 decoration: BoxDecoration(border: index > 0 ? const Border(top: _line) : null),
-                child: _panels[section],
+                child: GuideTarget(
+                  steps: GuideStep.values.where((step) => step.section == section),
+                  child: _panels[section]!,
+                ),
               ),
           ],
         ),
@@ -176,7 +190,7 @@ class _CompactWorkspace extends StatelessWidget {
       builder: (context, space) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Expanded(child: StampStage()),
+          const Expanded(child: _Stage()),
           SectionTabs(sections: _panels.keys.toList()),
           ConstrainedBox(
             constraints: BoxConstraints(
@@ -209,7 +223,7 @@ class _SidewaysWorkspace extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Expanded(child: StampStage()),
+        const Expanded(child: _Stage()),
         Container(
           width: max(_leastControls, width * _controlsShare),
           decoration: const BoxDecoration(border: Border(left: _line)),
@@ -232,10 +246,15 @@ class _Deck extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return EdgeDragArea(
-      child: SectionDeck(
-        panels: _panels,
-        leastHeights: {StudioSection.print: PrintBay.leastHeightOf(WindowScope.of(context).layout)},
+    return GuideTarget(
+      steps: GuideStep.values.where((step) => step.section != null),
+      child: EdgeDragArea(
+        child: SectionDeck(
+          panels: _panels,
+          leastHeights: {
+            StudioSection.print: PrintBay.leastHeightOf(WindowScope.of(context).layout),
+          },
+        ),
       ),
     );
   }

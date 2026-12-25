@@ -29,6 +29,7 @@ class PushKey extends StatelessWidget {
     this.sound = SoundEffect.key,
     this.height = 42,
     this.padding = 12,
+    this.autofocus = false,
     super.key,
   }) : assert(icon != null || text != null, 'A key needs something on it.'),
        _travel = 3,
@@ -47,6 +48,7 @@ class PushKey extends StatelessWidget {
        sound = SoundEffect.key,
        height = 26,
        padding = 9,
+       autofocus = false,
        _travel = 2,
        _radius = 5,
        _iconSize = 13;
@@ -65,6 +67,9 @@ class PushKey extends StatelessWidget {
   /// Includes the coloured edge below the key.
   final double height;
   final double padding;
+
+  /// Whether a keyboard starts here when a dialog opens.
+  final bool autofocus;
   final double _travel;
   final double _radius;
   final double _iconSize;
@@ -78,6 +83,7 @@ class PushKey extends StatelessWidget {
       message: label,
       excludeFromSemantics: true,
       child: Pressable(
+        autofocus: autofocus,
         onPressed: isEnabled
             ? () {
                 if (sound case final sound?) context.read<SoundPlayer>().play(sound);

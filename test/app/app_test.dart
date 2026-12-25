@@ -173,8 +173,8 @@ void main() {
     final semantics = tester.ensureSemantics();
     final editor = Editor(tester);
     await editor.open(phone);
-    for (final tab in const ['Picture', 'Dots', 'Frame', 'Link']) {
-      await editor.tap(find.text(tab));
+    for (final tab in const ['Picture', 'Dots', 'Frame', 'Print', 'Link']) {
+      await editor.openTab(tab);
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     }
     semantics.dispose();

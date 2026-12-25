@@ -3,11 +3,10 @@ import 'dart:math';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_stamp/core/motion/app_motion.dart';
-import 'package:qr_stamp/core/paper/paper_texture.dart';
 import 'package:qr_stamp/core/theme/app_colors.dart';
 import 'package:qr_stamp/core/theme/app_text_styles.dart';
 import 'package:qr_stamp/core/widgets/latch_keys.dart';
-import 'package:qr_stamp/core/widgets/paper_background.dart';
+import 'package:qr_stamp/core/widgets/paper_card.dart';
 import 'package:qr_stamp/core/widgets/push_key.dart';
 import 'package:qr_stamp/core/widgets/rocker_switch.dart';
 import 'package:qr_stamp/features/print/domain/entities/print_settings.dart';
@@ -43,6 +42,7 @@ class SheetDialog extends StatelessWidget {
   const SheetDialog({required this.artwork, super.key});
 
   static const double _margin = 12;
+  static const double _maxWidth = 660;
 
   /// Up to this screen width, the page is shown below the options instead of beside them.
   static const double _narrow = 600;
@@ -61,77 +61,49 @@ class SheetDialog extends StatelessWidget {
     return SafeArea(
       minimum: const EdgeInsets.all(_margin),
       child: Center(
-        child: _Card(
-          padding: isNarrow ? 16 : 22,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  'Set up your sheet',
-                  style: AppTextStyles.heading.copyWith(fontSize: 20),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _maxWidth),
+          child: PaperCard(
+            radius: 14,
+            shadow: const BoxShadow(
+              color: Color(0x4D16191D),
+              offset: Offset(0, 24),
+              blurRadius: 54,
+            ),
+            padding: isNarrow ? 16 : 22,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    'Set up your sheet',
+                    style: AppTextStyles.heading.copyWith(fontSize: 20),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Flexible(
-                child: SingleChildScrollView(
-                  child: isNarrow
-                      ? Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 14,
-                          children: [options, page],
-                        )
-                      : Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: 24,
-                          children: [
-                            Expanded(flex: 23, child: options),
-                            Expanded(flex: 20, child: page),
-                          ],
-                        ),
+                const SizedBox(height: 16),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: isNarrow
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 14,
+                            children: [options, page],
+                          )
+                        : Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 24,
+                            children: [
+                              Expanded(flex: 23, child: options),
+                              Expanded(flex: 20, child: page),
+                            ],
+                          ),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              const _Actions(),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The piece of paper that the dialog is written on.
-class _Card extends StatelessWidget {
-  const _Card({required this.padding, required this.child});
-
-  static const double _maxWidth = 660;
-  static const _corners = BorderRadius.all(Radius.circular(14));
-
-  final double padding;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      scopesRoute: true,
-      namesRoute: true,
-      explicitChildNodes: true,
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: _maxWidth),
-        decoration: const BoxDecoration(
-          borderRadius: _corners,
-          boxShadow: [BoxShadow(color: Color(0x4D16191D), offset: Offset(0, 24), blurRadius: 54)],
-        ),
-        child: ClipRRect(
-          borderRadius: _corners,
-          child: PaperBackground(
-            texture: context.read<PaperTexture>(),
-            child: Material(
-              type: MaterialType.transparency,
-              child: Padding(padding: EdgeInsets.all(padding), child: child),
+                const SizedBox(height: 20),
+                const _Actions(),
+              ],
             ),
           ),
         ),

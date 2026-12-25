@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -11,7 +13,9 @@ import 'package:qr_stamp/core/theme/app_text_styles.dart';
 import 'package:qr_stamp/core/widgets/app_icon.dart';
 import 'package:qr_stamp/core/widgets/icon_motion.dart';
 import 'package:qr_stamp/core/widgets/push_key.dart';
+import 'package:qr_stamp/features/guide/presentation/widgets/guide_dialog.dart';
 import 'package:qr_stamp/features/sound/presentation/bloc/sound_bloc.dart';
+import 'package:qr_stamp/features/studio/presentation/bloc/section_bloc.dart';
 import 'package:qr_stamp/features/studio/presentation/bloc/studio_bloc.dart';
 import 'package:qr_stamp/features/studio/presentation/widgets/credit.dart';
 
@@ -22,6 +26,18 @@ class StudioHeader extends StatelessWidget {
   static const double _keyHeight = 38;
 
   static double heightOf(WindowLayout layout) => layout == WindowLayout.wide ? 56 : 50;
+
+  static void _openGuide(BuildContext context) {
+    final sections = context.read<SectionBloc>();
+    unawaited(
+      showGuide(
+        context,
+        onStep: (step) {
+          if (step.section case final section?) sections.add(SectionOpened(section));
+        },
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +80,13 @@ class StudioHeader extends StatelessWidget {
                     child: Align(alignment: Alignment.centerLeft, child: Credit()),
                   )
                 : const SizedBox(),
+          ),
+          PushKey(
+            label: 'How to use',
+            icon: AppIcons.help,
+            height: _keyHeight,
+            padding: padding,
+            onPressed: () => _openGuide(context),
           ),
           PushKey(
             label: hasSound ? 'Turn sound off' : 'Turn sound on',
