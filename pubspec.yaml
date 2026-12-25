@@ -7,14 +7,55 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
+  equatable: ^3.0.0
   flutter:
     sdk: flutter
+  flutter_bloc: ^9.1.4
+  flutter_soloud: ^5.6.1
+  flutter_svg: ^2.5.1
   material_ui: ^1.1.0
 
 dev_dependencies:
+  bloc_test: ^10.0.2
+  flutter_launcher_icons: ^0.14.4
+  flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
-  flutter_lints: ^6.0.0
+  mocktail: ^1.0.5
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/audio/
+    - assets/fonts/OFL-b612mono.txt
+    - assets/fonts/OFL-chango.txt
+    - assets/fonts/OFL-vt323.txt
+    - assets/icon/favicon.svg
+  fonts:
+    - family: Chango
+      fonts:
+        - asset: assets/fonts/Chango-Regular.ttf
+    - family: B612 Mono
+      fonts:
+        - asset: assets/fonts/B612Mono-Regular.ttf
+        - asset: assets/fonts/B612Mono-Bold.ttf
+          weight: 700
+    - family: VT323
+      fonts:
+        - asset: assets/fonts/VT323-Regular.ttf
+
+# Every sound is a WAV file, so the other audio formats are left out of the app.
+hooks:
+  user_defines:
+    flutter_soloud:
+      no_xiph_libs: true
+
+# Drawn from assets/icon/favicon.svg. After changing them, run: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/icon/launcher_icon.png
+  image_path_ios: assets/icon/launcher_icon_square.png
+  adaptive_icon_background: '#16191d'
+  adaptive_icon_foreground: assets/icon/launcher_icon_foreground.png
+  adaptive_icon_monochrome: assets/icon/launcher_icon_monochrome.png

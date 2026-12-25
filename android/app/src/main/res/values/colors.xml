@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The page colour in lib/core/theme/app_colors.dart -->
+    <color name="page">#F5F3EE</color>
+	<color name="ic_launcher_background">#16191d</color>
+</resources>
