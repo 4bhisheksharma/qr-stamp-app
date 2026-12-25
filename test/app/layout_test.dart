@@ -1,9 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_stamp/core/layout/window_layout.dart';
+import 'package:qr_stamp/core/widgets/lever.dart';
 import 'package:qr_stamp/features/notice/presentation/bloc/notice_bloc.dart';
 import 'package:qr_stamp/features/pictures/domain/repositories/own_picture_repository.dart';
 import 'package:qr_stamp/features/pictures/presentation/bloc/pictures_bloc.dart';
+import 'package:qr_stamp/features/print/presentation/widgets/printed_paper.dart';
+import 'package:qr_stamp/features/print/presentation/widgets/sheet_dialog.dart';
 import 'package:qr_stamp/features/studio/domain/entities/stamp_options.dart';
 import 'package:qr_stamp/features/studio/presentation/bloc/studio_bloc.dart';
 import 'package:qr_stamp/features/studio/presentation/widgets/credit.dart';
@@ -43,8 +46,8 @@ void main() {
       editor.chooser.next = await tester.runAsync(() => pictureFile(60, 40));
       Future<void> visitEveryTab() async {
         if (WindowLayout.of(window) == WindowLayout.wide) return;
-        for (final tab in const ['Picture', 'Dots', 'Frame', 'Link']) {
-          await editor.tap(find.text(tab));
+        for (final tab in const ['Picture', 'Dots', 'Frame', 'Print', 'Link']) {
+          await editor.openTab(tab);
         }
       }
 
@@ -73,6 +76,19 @@ void main() {
         );
       }
       await editor.settle();
+      await visitEveryTab();
+
+      final isTabbed = WindowLayout.of(window) != WindowLayout.wide;
+      if (isTabbed) await editor.openTab('Print');
+      await editor.print(find.byType(Lever));
+      expect(tester.getSize(control('Copy')).height, greaterThanOrEqualTo(WindowMetrics.control));
+      expect(tester.getSize(find.byType(PrintedPaper)).width, greaterThan(24));
+      await editor.tap(control('Sheet'));
+      await editor.tap(control('Set up'));
+      await editor.tap(control('Single'));
+      await editor.tap(control('Full sheet'));
+      await editor.tap(control('Cancel'));
+      expect(find.byType(SheetDialog), findsNothing);
       await visitEveryTab();
 
       tester.view.viewInsets = FakeViewPadding(bottom: window.height * 0.5);

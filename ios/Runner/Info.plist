@@ -28,6 +28,8 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save your QR stamps to your photos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose a picture to go behind your QR code, or a QR code to read.</string>
 	<key>UIApplicationSceneManifest</key>

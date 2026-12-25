@@ -22,11 +22,14 @@ class LatchKeys<T extends LabelledOption> extends StatelessWidget {
   });
 
   static const _leastFlex = 9;
+  static const _disabledOpacity = 0.45;
 
   final String label;
   final List<T> options;
   final T value;
-  final ValueChanged<T> onChanged;
+
+  /// Null when nothing can be chosen.
+  final ValueChanged<T>? onChanged;
   final bool showLabel;
 
   /// Draws something in place of an option's label, which screen readers still say.
@@ -34,6 +37,7 @@ class LatchKeys<T extends LabelledOption> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final onChanged = this.onChanged;
     final track = Container(
       height: WindowMetrics.control,
       padding: const EdgeInsets.fromLTRB(3, 3, 3, 6),
@@ -53,17 +57,20 @@ class LatchKeys<T extends LabelledOption> extends StatelessWidget {
               child: _Key(
                 label: option.label,
                 isLatched: option == value,
-                onPressed: () {
-                  if (option == value) return;
-                  context.read<SoundPlayer>().play(SoundEffect.latch);
-                  onChanged(option);
-                },
+                onPressed: onChanged == null
+                    ? null
+                    : () {
+                        if (option == value) return;
+                        context.read<SoundPlayer>().play(SoundEffect.latch);
+                        onChanged(option);
+                      },
                 child: faceOf?.call(option),
               ),
             ),
         ],
       ),
     );
+    final keys = Opacity(opacity: onChanged == null ? _disabledOpacity : 1, child: track);
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -74,10 +81,10 @@ class LatchKeys<T extends LabelledOption> extends StatelessWidget {
               spacing: 5,
               children: [
                 ExcludeSemantics(child: Text(label, style: AppTextStyles.label)),
-                track,
+                keys,
               ],
             )
-          : track,
+          : keys,
     );
   }
 }
@@ -90,7 +97,7 @@ class _Key extends StatelessWidget {
 
   final String label;
   final bool isLatched;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final Widget? child;
 
   @override

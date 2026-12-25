@@ -7,13 +7,16 @@ import 'package:qr_stamp/app/app.dart';
 import 'package:qr_stamp/features/notice/presentation/bloc/notice_bloc.dart';
 import 'package:qr_stamp/features/pictures/data/file_own_picture_repository.dart';
 import 'package:qr_stamp/features/pictures/presentation/bloc/pictures_bloc.dart';
+import 'package:qr_stamp/features/print/presentation/bloc/printer_bloc.dart';
 import 'package:qr_stamp/features/stamp/domain/entities/stamp_artwork.dart';
 import 'package:qr_stamp/features/stamp/presentation/bloc/artwork_bloc.dart';
 import 'package:qr_stamp/features/stamp/presentation/bloc/scan_bloc.dart';
 import 'package:qr_stamp/features/studio/domain/entities/stamp_settings.dart';
 import 'package:qr_stamp/features/studio/presentation/bloc/studio_bloc.dart';
 import 'package:qr_stamp/features/studio/presentation/pages/studio_page.dart';
+import 'package:qr_stamp/features/studio/presentation/widgets/section_tabs.dart';
 
+import 'fake_file_delivery.dart';
 import 'fake_picture_chooser.dart';
 import 'mocks.dart';
 
@@ -24,6 +27,7 @@ class Editor {
   final WidgetTester tester;
   final player = MockSoundPlayer();
   final chooser = FakePictureChooser();
+  final delivery = FakeFileDelivery();
   final folder = Directory.systemTemp.createTempSync('qr_stamp_test');
 
   T _bloc<T extends StateStreamableSource<Object?>>() =>
@@ -31,6 +35,7 @@ class Editor {
 
   StudioBloc get studio => _bloc();
   PicturesBloc get pictures => _bloc();
+  PrinterBloc get printer => _bloc();
   StampSettings get settings => studio.state.settings;
   StampResult? get result => _bloc<ArtworkBloc>().state.result;
 
@@ -44,6 +49,7 @@ class Editor {
         soundPlayer: player,
         pictureChooser: chooser,
         ownPictures: FileOwnPictureRepository(openFolder: () async => folder),
+        fileDelivery: delivery,
       ),
     );
     await waitForScan();
@@ -74,6 +80,15 @@ class Editor {
     await settle();
     expect(find.text(message), findsNothing);
     await waitForScan();
+  }
+
+  Future<void> openTab(String name) =>
+      tap(find.descendant(of: find.byType(SectionTabs), matching: find.text(name)));
+
+  /// Pulls the lever, or agrees to a sheet, and waits for the paper to be out.
+  Future<void> print(Finder start) async {
+    await tap(start);
+    await waitUntil('it is printed', () => printer.state is! PrinterRunning);
   }
 
   Future<void> waitUntil(String what, bool Function() isDone) async {

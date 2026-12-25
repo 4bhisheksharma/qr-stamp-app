@@ -10,6 +10,7 @@ import 'package:qr_stamp/core/platform/edge_drag_area.dart';
 import 'package:qr_stamp/core/theme/app_colors.dart';
 import 'package:qr_stamp/core/widgets/paper_background.dart';
 import 'package:qr_stamp/features/notice/presentation/widgets/notice_banner.dart';
+import 'package:qr_stamp/features/print/presentation/widgets/print_bay.dart';
 import 'package:qr_stamp/features/stamp/presentation/widgets/stamp_stage.dart';
 import 'package:qr_stamp/features/studio/domain/entities/studio_section.dart';
 import 'package:qr_stamp/features/studio/presentation/widgets/credit.dart';
@@ -29,6 +30,7 @@ const _panels = <StudioSection, Widget>{
   StudioSection.picture: PictureSection(),
   StudioSection.dots: DotsSection(),
   StudioSection.frame: FrameSection(),
+  StudioSection.print: PrintBay(),
 };
 
 /// The editor. It fills the screen exactly, and arranges itself to suit the space there is.
@@ -109,7 +111,18 @@ class _WideWorkspace extends StatelessWidget {
           border: Border(right: _line),
           sections: [StudioSection.link, StudioSection.picture],
         ),
-        Expanded(child: StampStage()),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: StampStage()),
+              DecoratedBox(
+                decoration: BoxDecoration(border: Border(top: _line)),
+                child: PrintBay(),
+              ),
+            ],
+          ),
+        ),
         _SidePanel(
           border: Border(left: _line),
           sections: [StudioSection.dots, StudioSection.frame],
@@ -175,7 +188,7 @@ class _CompactWorkspace extends StatelessWidget {
                 ),
               ),
             ),
-            child: const EdgeDragArea(child: SectionDeck(panels: _panels)),
+            child: const _Deck(),
           ),
         ],
       ),
@@ -204,13 +217,26 @@ class _SidewaysWorkspace extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SectionTabs(sections: _panels.keys.toList()),
-              const Expanded(
-                child: EdgeDragArea(child: SectionDeck(panels: _panels)),
-              ),
+              const Expanded(child: _Deck()),
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+/// One section at a time, chosen by tab.
+class _Deck extends StatelessWidget {
+  const _Deck();
+
+  @override
+  Widget build(BuildContext context) {
+    return EdgeDragArea(
+      child: SectionDeck(
+        panels: _panels,
+        leastHeights: {StudioSection.print: PrintBay.leastHeightOf(WindowScope.of(context).layout)},
+      ),
     );
   }
 }

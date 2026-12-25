@@ -15,10 +15,6 @@ import 'package:qr_stamp/features/studio/domain/entities/stamp_options.dart';
 class CanvasStampRenderer implements StampRenderer {
   const CanvasStampRenderer(this._texture);
 
-  /// How much of the grain is laid over the code itself. Scanners mistake stronger grain for
-  /// detail, most of all in the largest download, so raise this only after testing that size.
-  static const _codeGrain = 0.2;
-
   static const double _washSide = 64;
   static const double _washBlur = 4.5;
 
@@ -163,7 +159,10 @@ class CanvasStampRenderer implements StampRenderer {
       ..addRRect(code);
     canvas
       ..drawPath(around, _texture.paint(blendMode: BlendMode.srcATop))
-      ..drawRRect(code, _texture.paint(strength: _codeGrain, blendMode: BlendMode.srcATop));
+      ..drawRRect(
+        code,
+        _texture.paint(strength: DrawGrain.codeStrength, blendMode: BlendMode.srcATop),
+      );
   }
 
   void _addDot(Path path, DrawDot dot) {

@@ -58,6 +58,10 @@ final class DrawDot extends DrawOp {
 final class DrawGrain extends DrawOp {
   const DrawGrain(this.code);
 
+  /// How much of the grain is laid over the code itself. Scanners mistake stronger grain for
+  /// detail, most of all in the largest download, so raise this only after testing that size.
+  static const codeStrength = 0.2;
+
   final SceneBox code;
 }
 

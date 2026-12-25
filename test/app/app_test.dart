@@ -112,7 +112,7 @@ void main() {
     final editor = Editor(tester);
     await editor.open(phone);
     await editor.tap(find.text('Frame'));
-    final caption = find.byType(EditableText).first;
+    final caption = find.byType(EditableText).hitTestable().first;
 
     await tester.enterText(caption, 'Hel');
     await tester.enterText(caption, 'Hello');

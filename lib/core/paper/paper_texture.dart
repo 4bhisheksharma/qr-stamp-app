@@ -7,8 +7,10 @@ import 'package:qr_stamp/core/paper/paper_grain.dart';
 /// Paper grain that any drawing can lay over itself. The page and the stamp share one.
 class PaperTexture {
   /// Side of one tile, in scene units or logical pixels.
-  static const double _tileSide = 300;
+  static const double tileSide = 300;
 
+  /// One seamless tile, to be drawn [tileSide] wide. Only usable after [load].
+  late final Image tile;
   late final ImageShader _shader;
   Future<void>? _loading;
 
@@ -23,9 +25,10 @@ class PaperTexture {
       PixelFormat.rgba8888,
       decoded.complete,
     );
-    const scale = _tileSide / PaperGrain.side;
+    tile = await decoded.future;
+    const scale = tileSide / PaperGrain.side;
     _shader = ImageShader(
-      await decoded.future,
+      tile,
       TileMode.repeated,
       TileMode.repeated,
       (Float64List(16)

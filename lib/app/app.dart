@@ -9,6 +9,12 @@ import 'package:qr_stamp/features/notice/presentation/bloc/notice_bloc.dart';
 import 'package:qr_stamp/features/pictures/domain/repositories/own_picture_repository.dart';
 import 'package:qr_stamp/features/pictures/presentation/bloc/pictures_bloc.dart';
 import 'package:qr_stamp/features/pictures/presentation/widgets/own_pictures_link.dart';
+import 'package:qr_stamp/features/print/data/stamp_file_maker.dart';
+import 'package:qr_stamp/features/print/domain/services/file_delivery.dart';
+import 'package:qr_stamp/features/print/presentation/bloc/collect_bloc.dart';
+import 'package:qr_stamp/features/print/presentation/bloc/print_settings_bloc.dart';
+import 'package:qr_stamp/features/print/presentation/bloc/printer_bloc.dart';
+import 'package:qr_stamp/features/print/presentation/widgets/print_link.dart';
 import 'package:qr_stamp/features/read_qr/data/patient_qr_picture_reader.dart';
 import 'package:qr_stamp/features/read_qr/presentation/bloc/read_qr_bloc.dart';
 import 'package:qr_stamp/features/read_qr/presentation/widgets/read_qr_link.dart';
@@ -37,12 +43,14 @@ class QrStampApp extends StatelessWidget {
     required this.soundPlayer,
     required this.pictureChooser,
     required this.ownPictures,
+    required this.fileDelivery,
     super.key,
   });
 
   final SoundPlayer soundPlayer;
   final PictureChooser pictureChooser;
   final OwnPictureRepository ownPictures;
+  final FileDelivery fileDelivery;
 
   @override
   Widget build(BuildContext context) {
@@ -85,6 +93,16 @@ class QrStampApp extends StatelessWidget {
           BlocProvider(
             create: (context) => ScanBloc(checker: QrScanChecker(context.read<StampRenderer>())),
           ),
+          BlocProvider(create: (_) => PrintSettingsBloc()),
+          BlocProvider(
+            create: (context) => PrinterBloc(
+              maker: StampFileMaker(
+                renderer: context.read<StampRenderer>(),
+                texture: context.read<PaperTexture>(),
+              ),
+            ),
+          ),
+          BlocProvider(create: (_) => CollectBloc(delivery: fileDelivery)),
         ],
         child: MaterialApp(
           title: AppInfo.name,
@@ -94,7 +112,9 @@ class QrStampApp extends StatelessWidget {
           builder: (context, child) =>
               MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: child!),
           home: const StampPipeline(
-            child: OwnPicturesLink(child: ReadQrLink(child: StudioPage())),
+            child: OwnPicturesLink(
+              child: ReadQrLink(child: PrintLink(child: StudioPage())),
+            ),
           ),
         ),
       ),
