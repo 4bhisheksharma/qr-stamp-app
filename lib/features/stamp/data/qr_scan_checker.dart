@@ -1,20 +1,17 @@
 import 'dart:isolate';
 import 'dart:ui';
 
-import 'package:qr_stamp/features/stamp/data/picture_painting.dart';
-import 'package:qr_stamp/features/stamp/data/qr_reader.dart';
+import 'package:qr_stamp/core/graphics/draw_image.dart';
+import 'package:qr_stamp/core/qr/pixel_frame.dart';
 import 'package:qr_stamp/features/stamp/domain/entities/scan_score.dart';
 import 'package:qr_stamp/features/stamp/domain/entities/stamp_artwork.dart';
 import 'package:qr_stamp/features/stamp/domain/services/scan_checker.dart';
 import 'package:qr_stamp/features/stamp/domain/services/stamp_renderer.dart';
 
-/// Pixels to look for a code in, ready to be handed to another isolate.
-typedef _Frame = ({TransferableTypedData rgba, int width, int height});
-
 /// One way of looking at the stamp, as a few nearly identical frames. A phone sees many frames as
 /// the hand moves, so a view counts as readable when any of its frames is. With only one frame, a
 /// good stamp can fail purely because of how its dots happen to line up with the pixels.
-typedef _View = List<_Frame>;
+typedef _View = List<PixelFrame>;
 
 class QrScanChecker implements ScanChecker {
   const QrScanChecker(this._renderer);
@@ -47,21 +44,25 @@ class QrScanChecker implements ScanChecker {
       scale: _sharpPixels / artwork.scene.moduleSize,
       backdrop: _white,
     );
-    Future<_Frame> small(double pixels) async =>
-        _takeFrame(await _resize(sharp, pixels / _sharpPixels));
-    Future<_Frame> soft(double pixels) async {
+    Future<PixelFrame> small(double pixels) async =>
+        PixelFrame.take(await _resize(sharp, pixels / _sharpPixels));
+    Future<PixelFrame> soft(double pixels) async {
       final shrunk = await _resize(sharp, pixels / _sharpPixels);
       final enlarged = await _resize(shrunk, 2);
       shrunk.dispose();
-      return _takeFrame(enlarged);
+      return PixelFrame.take(enlarged);
     }
 
     final views = [
-      [await _takeFrame(await _renderer.toImage(artwork, scale: _downloadScale, backdrop: _white))],
+      [
+        await PixelFrame.take(
+          await _renderer.toImage(artwork, scale: _downloadScale, backdrop: _white),
+        ),
+      ],
       await Future.wait(_smallPixels.map(small)),
       await Future.wait(_softPixels.map(soft)),
       // Taken last, because this lets go of the image the others are made from.
-      [await _takeFrame(sharp)],
+      [await PixelFrame.take(sharp)],
     ];
     return views;
   }
@@ -81,25 +82,7 @@ class QrScanChecker implements ScanChecker {
       ),
     );
   }
-
-  /// Copies the pixels out and lets go of the image.
-  Future<_Frame> _takeFrame(Image image) async {
-    final bytes = await image.toByteData();
-    final frame = (
-      rgba: TransferableTypedData.fromList([bytes!]),
-      width: image.width,
-      height: image.height,
-    );
-    image.dispose();
-    return frame;
-  }
 }
 
-int _countReadable(List<_View> views, String link) => views
-    .where(
-      (frames) => frames.any(
-        (frame) =>
-            readQr(frame.rgba.materialize().asUint8List(), frame.width, frame.height) == link,
-      ),
-    )
-    .length;
+int _countReadable(List<_View> views, String link) =>
+    views.where((frames) => frames.any((frame) => frame.read() == link)).length;

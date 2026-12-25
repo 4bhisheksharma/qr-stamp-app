@@ -14,6 +14,7 @@ class TextEntry extends StatefulWidget {
     this.hint,
     this.hintStyle,
     this.error,
+    this.action,
     this.maxLength,
     this.maxLines = 1,
     this.keyboardType = TextInputType.text,
@@ -29,6 +30,9 @@ class TextEntry extends StatefulWidget {
   final String? hint;
   final TextStyle? hintStyle;
   final String? error;
+
+  /// A button at the end of the name's row.
+  final Widget? action;
   final int? maxLength;
   final int maxLines;
   final TextInputType keyboardType;
@@ -76,12 +80,25 @@ class _TextEntryState extends State<TextEntry> {
 
   @override
   Widget build(BuildContext context) {
-    final error = widget.error;
+    final TextEntry(:error, :action) = widget;
+    final name = ExcludeSemantics(
+      child: Text(widget.label, style: AppTextStyles.label, maxLines: 1),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 5,
+      // The button brings some space of its own.
+      spacing: action == null ? 5 : 3,
       children: [
-        ExcludeSemantics(child: Text(widget.label, style: AppTextStyles.label, maxLines: 1)),
+        if (action == null)
+          name
+        else
+          Row(
+            spacing: 8,
+            children: [
+              Expanded(child: name),
+              action,
+            ],
+          ),
         Semantics(
           label: widget.label,
           child: TextField(

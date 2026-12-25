@@ -35,6 +35,18 @@ void main() {
     expect(const EditHistory(1).redo(), const EditHistory(1));
   });
 
+  test('rewrites every step and drops the ones that end up alike', () {
+    final history = const EditHistory(1).record(2).record(3).record(4).record(5).undo().undo();
+    expect(history.present, 3);
+
+    final rounded = history.rewrite((step) => step ~/ 2);
+    expect(rounded.present, 1);
+    expect(rounded.undo().present, 0);
+    expect(rounded.undo().canUndo, isFalse);
+    expect(rounded.redo().present, 2);
+    expect(rounded.redo().canRedo, isFalse);
+  });
+
   test('keeps the latest 80 steps', () {
     var history = const EditHistory(0);
     for (var value = 1; value <= 100; value++) {

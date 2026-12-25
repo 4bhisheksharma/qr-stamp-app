@@ -82,4 +82,41 @@ void main() {
       expect((now.picture, now.caption), (mine.picture, caption));
     }
   });
+
+  group('own pictures', () {
+    const one = OwnStampPicture('one');
+    const two = OwnStampPicture('two');
+
+    test('a new one starts out centred, and undo goes back to the earlier one', () async {
+      final added = await after(const [
+        StudioPictureAdded('one'),
+        StudioNumberAdjusted(NumberField.zoom, 2),
+        StudioNumberAdjusted(NumberField.panX, 0.5),
+        StudioPictureAdded('two'),
+      ]);
+      expect(added, defaults.copyWith(picture: two));
+      final undone = await after(const [StudioUndone()]);
+      expect(undone, defaults.copyWith(picture: one, zoom: 2, panX: 0.5));
+    });
+
+    test('no step is left pointing at a removed one', () async {
+      await after(const [StudioPictureAdded('one'), StudioPictureAdded('two')]);
+      expect(
+        (await after(const [
+          StudioPicturesKept({'two'}),
+        ])).picture,
+        two,
+      );
+      expect(await after(const [StudioUndone()]), defaults);
+      expect(bloc.state.canUndo, isFalse);
+      await after(const [StudioRedone(), StudioPicturesKept({})]);
+      expect(bloc.state.settings, defaults);
+      expect((bloc.state.canUndo, bloc.state.canRedo), (false, false));
+    });
+
+    test('Shuffle never swaps one out', () async {
+      final shuffled = await after(const [StudioPictureAdded('one'), StudioShuffled()]);
+      expect(shuffled.picture, one);
+    });
+  });
 }

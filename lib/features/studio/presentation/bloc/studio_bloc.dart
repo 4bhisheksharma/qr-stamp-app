@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:qr_stamp/features/studio/domain/entities/edit_history.dart';
 import 'package:qr_stamp/features/studio/domain/entities/stamp_fields.dart';
+import 'package:qr_stamp/features/studio/domain/entities/stamp_picture.dart';
 import 'package:qr_stamp/features/studio/domain/entities/stamp_settings.dart';
 import 'package:qr_stamp/features/studio/domain/entities/studio_section.dart';
 import 'package:qr_stamp/features/studio/domain/usecases/shuffle_look.dart';
@@ -26,6 +27,26 @@ class StudioBloc extends Bloc<StudioEvent, StudioState> {
     on<StudioShuffled>((event, emit) => _change(emit, _shuffleLook.call));
     on<StudioRestarted>(
       (event, emit) => _change(emit, (now) => StampSettings.defaults.copyWith(link: now.link)),
+    );
+    on<StudioPictureAdded>(
+      (event, emit) => _change(
+        emit,
+        (now) => now.copyWith(picture: OwnStampPicture(event.id), zoom: 1, panX: 0, panY: 0),
+      ),
+    );
+    on<StudioPicturesKept>(
+      (event, emit) => emit(
+        StudioState(
+          state.history.rewrite(
+            (step) => switch (step.picture) {
+              OwnStampPicture(:final id) when !event.ids.contains(id) => step.copyWith(
+                picture: StampSettings.defaults.picture,
+              ),
+              _ => step,
+            },
+          ),
+        ),
+      ),
     );
     on<StudioEditSettled>((event, emit) => emit(StudioState(state.history.settle())));
     on<StudioUndone>((event, emit) => emit(StudioState(state.history.undo())));

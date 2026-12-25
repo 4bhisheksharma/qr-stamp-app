@@ -60,6 +60,27 @@ class EditHistory<T extends Object> extends Equatable {
     );
   }
 
+  /// Changes every step, for when something they refer to no longer exists. Steps that end up the
+  /// same as their neighbour are dropped.
+  EditHistory<T> rewrite(T Function(T step) change) {
+    final from = settle();
+    final past = [...from._past.map(change)];
+    final present = change(from.present);
+    final future = [...from._future.map(change)];
+    return EditHistory._(
+      [
+        for (final (index, step) in past.indexed)
+          if (step != (index + 1 < past.length ? past[index + 1] : present)) step,
+      ],
+      present,
+      [
+        for (final (index, step) in future.indexed)
+          if (step != (index > 0 ? future[index - 1] : present)) step,
+      ],
+      null,
+    );
+  }
+
   static List<T> _dropLast<T>(List<T> items) => items.sublist(0, items.length - 1);
 
   @override

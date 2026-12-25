@@ -19,7 +19,7 @@ class PictureTile extends StatelessWidget {
     super.key,
   });
 
-  static const double _radius = 8;
+  static const double radius = 8;
 
   final String label;
 
@@ -47,9 +47,9 @@ class PictureTile extends StatelessWidget {
           lift: state.travel == 0 && state.isHeld ? 2 : 0,
           child: ControlOutline(
             color: state.isFocused ? AppColors.focus : (isChosen ? AppColors.ink : null),
-            radius: _radius,
+            radius: radius,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(_radius),
+              borderRadius: BorderRadius.circular(radius),
               child: SizedBox(
                 height: height,
                 width: double.infinity,

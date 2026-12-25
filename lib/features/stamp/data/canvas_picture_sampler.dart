@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui';
 
+import 'package:qr_stamp/core/graphics/draw_image.dart';
 import 'package:qr_stamp/features/stamp/data/picture_painting.dart';
 import 'package:qr_stamp/features/stamp/domain/entities/picture_look.dart';
 import 'package:qr_stamp/features/stamp/domain/services/picture_sampler.dart';

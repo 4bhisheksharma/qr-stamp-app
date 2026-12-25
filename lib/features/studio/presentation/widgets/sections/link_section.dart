@@ -1,6 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:qr_stamp/core/widgets/app_icon.dart';
 import 'package:qr_stamp/core/widgets/latch_keys.dart';
+import 'package:qr_stamp/core/widgets/push_key.dart';
+import 'package:qr_stamp/features/read_qr/presentation/bloc/read_qr_bloc.dart';
 import 'package:qr_stamp/features/stamp/domain/entities/stamp_artwork.dart';
 import 'package:qr_stamp/features/stamp/presentation/bloc/artwork_bloc.dart';
 import 'package:qr_stamp/features/studio/domain/entities/stamp_fields.dart';
@@ -24,6 +27,12 @@ class LinkSection extends StatelessWidget {
           hint: 'https://',
           keyboardType: TextInputType.url,
           maxLines: SectionPanel.textLinesOf(context),
+          action: PushKey.small(
+            label: 'Read QR code from a picture',
+            icon: AppIcons.qr,
+            text: 'Read QR',
+            onPressed: () => context.read<ReadQrBloc>().add(const ReadQrPressed()),
+          ),
           error: isTooLong ? 'This is too long for one code. Shorten it.' : null,
         ),
         LatchKeys(

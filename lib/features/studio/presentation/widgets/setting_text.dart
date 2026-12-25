@@ -11,6 +11,7 @@ class SettingText extends StatelessWidget {
     this.hint,
     this.hintStyle,
     this.error,
+    this.action,
     this.maxLines = 1,
     this.keyboardType = TextInputType.text,
     super.key,
@@ -20,6 +21,7 @@ class SettingText extends StatelessWidget {
   final String? hint;
   final TextStyle? hintStyle;
   final String? error;
+  final Widget? action;
   final int maxLines;
   final TextInputType keyboardType;
 
@@ -34,6 +36,7 @@ class SettingText extends StatelessWidget {
       hint: hint,
       hintStyle: hintStyle,
       error: error,
+      action: action,
       maxLength: field.maxLength,
       maxLines: maxLines,
       keyboardType: keyboardType,

@@ -1,7 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_stamp/app/app.dart';
+import 'package:qr_stamp/features/notice/presentation/bloc/notice_bloc.dart';
+import 'package:qr_stamp/features/pictures/data/file_own_picture_repository.dart';
+import 'package:qr_stamp/features/pictures/presentation/bloc/pictures_bloc.dart';
 import 'package:qr_stamp/features/stamp/domain/entities/stamp_artwork.dart';
 import 'package:qr_stamp/features/stamp/presentation/bloc/artwork_bloc.dart';
 import 'package:qr_stamp/features/stamp/presentation/bloc/scan_bloc.dart';
@@ -9,19 +14,23 @@ import 'package:qr_stamp/features/studio/domain/entities/stamp_settings.dart';
 import 'package:qr_stamp/features/studio/presentation/bloc/studio_bloc.dart';
 import 'package:qr_stamp/features/studio/presentation/pages/studio_page.dart';
 
+import 'fake_picture_chooser.dart';
 import 'mocks.dart';
 
-/// The whole app in a window of a chosen size, with a silent sound player.
+/// The whole app in a window of a chosen size, with a silent sound player and a folder of its own.
 class Editor {
   Editor(this.tester);
 
   final WidgetTester tester;
   final player = MockSoundPlayer();
+  final chooser = FakePictureChooser();
+  final folder = Directory.systemTemp.createTempSync('qr_stamp_test');
 
   T _bloc<T extends StateStreamableSource<Object?>>() =>
       tester.element(find.byType(StudioPage)).read<T>();
 
   StudioBloc get studio => _bloc();
+  PicturesBloc get pictures => _bloc();
   StampSettings get settings => studio.state.settings;
   StampResult? get result => _bloc<ArtworkBloc>().state.result;
 
@@ -29,7 +38,14 @@ class Editor {
     tester.view.devicePixelRatio = 1;
     resize(window);
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(QrStampApp(soundPlayer: player));
+    addTearDown(() => folder.deleteSync(recursive: true));
+    await tester.pumpWidget(
+      QrStampApp(
+        soundPlayer: player,
+        pictureChooser: chooser,
+        ownPictures: FileOwnPictureRepository(openFolder: () async => folder),
+      ),
+    );
     await waitForScan();
   }
 
@@ -48,13 +64,25 @@ class Editor {
   }
 
   /// Drawing and testing a stamp takes real time, which widget tests otherwise hold still.
-  Future<void> waitForScan() async {
+  Future<void> waitForScan() =>
+      waitUntil('the stamp is tested', () => _bloc<ScanBloc>().state.status != ScanStatus.checking);
+
+  /// Waits for a short message, and then for it to go away and the stamp to be ready.
+  Future<void> waitForNotice(String message) async {
+    await waitUntil('it says "$message"', () => find.text(message).evaluate().isNotEmpty);
+    await tester.pump(NoticeBloc.visibleFor);
+    await settle();
+    expect(find.text(message), findsNothing);
+    await waitForScan();
+  }
+
+  Future<void> waitUntil(String what, bool Function() isDone) async {
     for (var i = 0; i < 150; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
       await tester.pump(const Duration(milliseconds: 50));
-      if (_bloc<ScanBloc>().state.status != ScanStatus.checking) return settle();
+      if (isDone()) return settle();
     }
-    fail('The stamp was never tested.');
+    fail('Waited in vain until $what.');
   }
 }
 

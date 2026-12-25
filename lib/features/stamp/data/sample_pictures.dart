@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'dart:ui';
 
-import 'package:qr_stamp/features/stamp/data/picture_painting.dart';
+import 'package:qr_stamp/core/graphics/draw_image.dart';
 import 'package:qr_stamp/features/studio/domain/entities/stamp_options.dart';
 
 /// The pictures were designed on a square of this size.

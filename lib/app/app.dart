@@ -3,14 +3,22 @@ import 'package:material_ui/material_ui.dart';
 import 'package:qr_stamp/core/audio/sound_player.dart';
 import 'package:qr_stamp/core/constants/app_info.dart';
 import 'package:qr_stamp/core/paper/paper_texture.dart';
+import 'package:qr_stamp/core/pictures/picture_chooser.dart';
 import 'package:qr_stamp/core/theme/app_theme.dart';
+import 'package:qr_stamp/features/notice/presentation/bloc/notice_bloc.dart';
+import 'package:qr_stamp/features/pictures/domain/repositories/own_picture_repository.dart';
+import 'package:qr_stamp/features/pictures/presentation/bloc/pictures_bloc.dart';
+import 'package:qr_stamp/features/pictures/presentation/widgets/own_pictures_link.dart';
+import 'package:qr_stamp/features/read_qr/data/patient_qr_picture_reader.dart';
+import 'package:qr_stamp/features/read_qr/presentation/bloc/read_qr_bloc.dart';
+import 'package:qr_stamp/features/read_qr/presentation/widgets/read_qr_link.dart';
 import 'package:qr_stamp/features/sound/presentation/bloc/sound_bloc.dart';
 import 'package:qr_stamp/features/stamp/data/canvas_picture_sampler.dart';
 import 'package:qr_stamp/features/stamp/data/canvas_stamp_renderer.dart';
 import 'package:qr_stamp/features/stamp/data/package_qr_encoder.dart';
 import 'package:qr_stamp/features/stamp/data/print_text.dart';
 import 'package:qr_stamp/features/stamp/data/qr_scan_checker.dart';
-import 'package:qr_stamp/features/stamp/data/sample_picture_repository.dart';
+import 'package:qr_stamp/features/stamp/data/stamp_picture_repository.dart';
 import 'package:qr_stamp/features/stamp/domain/repositories/picture_repository.dart';
 import 'package:qr_stamp/features/stamp/domain/services/stamp_renderer.dart';
 import 'package:qr_stamp/features/stamp/domain/usecases/build_scene.dart';
@@ -25,9 +33,16 @@ import 'package:qr_stamp/features/studio/presentation/pages/studio_page.dart';
 
 /// Puts the app together: shared services first, then the blocs that use them, then the screen.
 class QrStampApp extends StatelessWidget {
-  const QrStampApp({required this.soundPlayer, super.key});
+  const QrStampApp({
+    required this.soundPlayer,
+    required this.pictureChooser,
+    required this.ownPictures,
+    super.key,
+  });
 
   final SoundPlayer soundPlayer;
+  final PictureChooser pictureChooser;
+  final OwnPictureRepository ownPictures;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +50,7 @@ class QrStampApp extends StatelessWidget {
       providers: [
         RepositoryProvider<SoundPlayer>.value(value: soundPlayer),
         RepositoryProvider(create: (_) => PaperTexture()),
-        RepositoryProvider<PictureRepository>(create: (_) => SamplePictureRepository()),
+        RepositoryProvider<PictureRepository>(create: (_) => StampPictureRepository(ownPictures)),
         RepositoryProvider<StampRenderer>(
           create: (context) => CanvasStampRenderer(context.read<PaperTexture>()),
         ),
@@ -45,6 +60,17 @@ class QrStampApp extends StatelessWidget {
           BlocProvider(create: (_) => SoundBloc(player: soundPlayer)),
           BlocProvider(create: (_) => StudioBloc(shuffleLook: ShuffleLook())),
           BlocProvider(create: (_) => SectionBloc()),
+          BlocProvider(create: (_) => NoticeBloc()),
+          BlocProvider(
+            create: (_) =>
+                PicturesBloc(pictures: ownPictures, chooser: pictureChooser)
+                  ..add(const PicturesOpened()),
+          ),
+          BlocProvider(
+            create: (_) =>
+                ReadQrBloc(chooser: pictureChooser, reader: const PatientQrPictureReader())
+                  ..add(const ReadQrOpened()),
+          ),
           BlocProvider(
             create: (context) => ArtworkBloc(
               renderer: context.read<StampRenderer>(),
@@ -67,7 +93,9 @@ class QrStampApp extends StatelessWidget {
           // Larger text is welcome up to the size at which the controls stop fitting.
           builder: (context, child) =>
               MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: child!),
-          home: const StampPipeline(child: StudioPage()),
+          home: const StampPipeline(
+            child: OwnPicturesLink(child: ReadQrLink(child: StudioPage())),
+          ),
         ),
       ),
     );

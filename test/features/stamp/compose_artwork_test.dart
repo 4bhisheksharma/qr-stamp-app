@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:qr_stamp/features/stamp/data/package_qr_encoder.dart';
 import 'package:qr_stamp/features/stamp/data/print_text.dart';
-import 'package:qr_stamp/features/stamp/data/sample_picture_repository.dart';
+import 'package:qr_stamp/features/stamp/data/stamp_picture_repository.dart';
 import 'package:qr_stamp/features/stamp/domain/entities/picture_look.dart';
 import 'package:qr_stamp/features/stamp/domain/entities/stamp_artwork.dart';
 import 'package:qr_stamp/features/stamp/domain/usecases/build_scene.dart';
@@ -23,7 +23,9 @@ void main() {
 
   setUpAll(() async {
     registerFallbackValue(PictureLook.of(start));
-    registerFallbackValue(await SamplePictureRepository().load(start.picture));
+    registerFallbackValue(
+      await StampPictureRepository(MockOwnPictureRepository()).load(start.picture),
+    );
   });
 
   setUp(() {
@@ -42,7 +44,7 @@ void main() {
         });
     compose = ComposeArtwork(
       encoder: encoder,
-      pictures: SamplePictureRepository(),
+      pictures: StampPictureRepository(MockOwnPictureRepository()),
       sampler: sampler,
       buildScene: const BuildScene(PainterTextMeasurer()),
     );

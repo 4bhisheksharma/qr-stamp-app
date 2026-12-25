@@ -9,6 +9,7 @@ import 'package:qr_stamp/core/paper/paper_texture.dart';
 import 'package:qr_stamp/core/platform/edge_drag_area.dart';
 import 'package:qr_stamp/core/theme/app_colors.dart';
 import 'package:qr_stamp/core/widgets/paper_background.dart';
+import 'package:qr_stamp/features/notice/presentation/widgets/notice_banner.dart';
 import 'package:qr_stamp/features/stamp/presentation/widgets/stamp_stage.dart';
 import 'package:qr_stamp/features/studio/domain/entities/studio_section.dart';
 import 'package:qr_stamp/features/studio/presentation/widgets/credit.dart';
@@ -34,6 +35,9 @@ const _panels = <StudioSection, Widget>{
 class StudioPage extends StatelessWidget {
   const StudioPage({super.key});
 
+  /// Just below the header.
+  static const double _noticeTop = 68;
+
   @override
   Widget build(BuildContext context) {
     final covered = MediaQuery.viewPaddingOf(context);
@@ -45,7 +49,18 @@ class StudioPage extends StatelessWidget {
       child: PaperBackground(
         texture: context.read<PaperTexture>(),
         child: SafeArea(
-          child: StudioShortcuts(child: _Editor(isTyping: isTyping)),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              StudioShortcuts(child: _Editor(isTyping: isTyping)),
+              const Positioned(
+                top: _noticeTop,
+                left: 16,
+                right: 16,
+                child: Center(heightFactor: 1, child: NoticeBanner()),
+              ),
+            ],
+          ),
         ),
       ),
     );

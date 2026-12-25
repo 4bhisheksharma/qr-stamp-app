@@ -32,22 +32,24 @@ class PushKey extends StatelessWidget {
     super.key,
   }) : assert(icon != null || text != null, 'A key needs something on it.'),
        _travel = 3,
-       _radius = 7;
+       _radius = 7,
+       _iconSize = 18;
 
-  /// A flatter key with only a word on it.
+  /// A flatter key, for use beside other text.
   const PushKey.small({
     required this.label,
     required this.onPressed,
     required String this.text,
+    this.icon,
     super.key,
-  }) : icon = null,
-       iconMotion = null,
+  }) : iconMotion = null,
        style = PushKeyStyle.plain,
        sound = SoundEffect.key,
        height = 26,
        padding = 9,
        _travel = 2,
-       _radius = 5;
+       _radius = 5,
+       _iconSize = 13;
 
   /// What the key does, for screen readers and for a long press.
   final String label;
@@ -65,6 +67,7 @@ class PushKey extends StatelessWidget {
   final double padding;
   final double _travel;
   final double _radius;
+  final double _iconSize;
 
   @override
   Widget build(BuildContext context) {
@@ -112,9 +115,13 @@ class PushKey extends StatelessWidget {
                     children: [
                       if (icon case final icon?)
                         if (iconMotion case final motion?)
-                          MovingIcon(motion: motion, isHeld: state.isHeld, child: AppIcon(icon))
+                          MovingIcon(
+                            motion: motion,
+                            isHeld: state.isHeld,
+                            child: AppIcon(icon, size: _iconSize),
+                          )
                         else
-                          AppIcon(icon),
+                          AppIcon(icon, size: _iconSize),
                       if (text case final text?) Text(text),
                     ],
                   ),

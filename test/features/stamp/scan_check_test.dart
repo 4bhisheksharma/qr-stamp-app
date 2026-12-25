@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:qr_stamp/features/stamp/data/qr_reader.dart';
+import 'package:qr_stamp/core/qr/qr_reader.dart';
 import 'package:qr_stamp/features/studio/domain/entities/stamp_options.dart';
 import 'package:qr_stamp/features/studio/domain/entities/stamp_settings.dart';
 

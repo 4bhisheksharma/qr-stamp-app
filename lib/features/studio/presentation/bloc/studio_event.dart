@@ -61,6 +61,26 @@ final class StudioRestarted extends StudioEvent {
   const StudioRestarted();
 }
 
+/// The person added a picture of their own. It starts out centred, whatever the last one did.
+final class StudioPictureAdded extends StudioEvent {
+  const StudioPictureAdded(this.id);
+
+  final String id;
+
+  @override
+  List<Object?> get props => [id];
+}
+
+/// Only these own pictures are left. Steps that used another one go back to the first sample.
+final class StudioPicturesKept extends StudioEvent {
+  const StudioPicturesKept(this.ids);
+
+  final Set<String> ids;
+
+  @override
+  List<Object?> get props => [ids];
+}
+
 final class StudioSectionReset extends StudioEvent {
   const StudioSectionReset(this.section);
 

@@ -11,7 +11,10 @@ enum AppIcons {
   ),
   reset('M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 4v4.5h4.5'),
   soundOn('M4 9.5v5h3.5L12 18.5v-13L7.5 9.5ZM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11'),
-  soundOff('M4 9.5v5h3.5L12 18.5v-13L7.5 9.5ZM16 9.5l5 5M21 9.5l-5 5');
+  soundOff('M4 9.5v5h3.5L12 18.5v-13L7.5 9.5ZM16 9.5l5 5M21 9.5l-5 5'),
+  plus('M12 5v14M5 12h14'),
+  close('m6 6 12 12M18 6 6 18'),
+  qr('M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h2v2M20 14v2M14 20h2M20 20h-2v-2');
 
   const AppIcons(this._data);
 

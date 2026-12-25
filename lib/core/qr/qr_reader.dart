@@ -4,17 +4,21 @@ import 'dart:typed_data';
 import 'package:zxing2/qrcode.dart';
 
 /// Finds a QR code in an image and returns its text, or null. [rgba] has four bytes per pixel.
-String? readQr(Uint8List rgba, int width, int height) {
+/// A [thorough] search takes longer and also finds light codes on a dark background.
+String? readQr(Uint8List rgba, int width, int height, {bool thorough = false}) {
   final source = _PixelSource(rgba, width, height);
   // The library's own guess at the alphabet is not needed: see [_textOf].
   final hints = DecodeHints()..put(DecodeHintType.characterSet, 'ISO-8859-1');
+  if (thorough) hints.put(DecodeHintType.tryHarder);
   // Two ways of telling dark from light. The first copes with uneven pictures, and the second with
   // blurred ones. Scanner apps try both as well.
-  for (final toBlackAndWhite in const [HybridBinarizer.new, GlobalHistogramBinarizer.new]) {
-    try {
-      return _textOf(QRCodeReader().decode(BinaryBitmap(toBlackAndWhite(source)), hints: hints));
-    } catch (_) {
-      // Besides its own exceptions, the library can trip over shapes that only resemble a code.
+  for (final view in [source, if (thorough) source.invert()]) {
+    for (final toBlackAndWhite in const [HybridBinarizer.new, GlobalHistogramBinarizer.new]) {
+      try {
+        return _textOf(QRCodeReader().decode(BinaryBitmap(toBlackAndWhite(view)), hints: hints));
+      } catch (_) {
+        // Besides its own exceptions, the library can trip over shapes that only resemble a code.
+      }
     }
   }
   return null;

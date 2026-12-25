@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/widgets.dart' show Matrix4;
+import 'package:qr_stamp/core/graphics/draw_image.dart';
 import 'package:qr_stamp/core/graphics/svg_path.dart';
 import 'package:qr_stamp/core/paper/paper_texture.dart';
 import 'package:qr_stamp/features/stamp/data/picture_painting.dart';

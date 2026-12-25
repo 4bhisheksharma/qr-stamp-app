@@ -1,11 +1,15 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_stamp/core/layout/window_layout.dart';
+import 'package:qr_stamp/features/notice/presentation/bloc/notice_bloc.dart';
+import 'package:qr_stamp/features/pictures/domain/repositories/own_picture_repository.dart';
+import 'package:qr_stamp/features/pictures/presentation/bloc/pictures_bloc.dart';
 import 'package:qr_stamp/features/studio/domain/entities/stamp_options.dart';
 import 'package:qr_stamp/features/studio/presentation/bloc/studio_bloc.dart';
 import 'package:qr_stamp/features/studio/presentation/widgets/credit.dart';
 
 import '../helpers/editor.dart';
+import '../helpers/picture_files.dart';
 import '../helpers/print_fonts.dart';
 
 /// Every layout, at the sizes where one turns into the next.
@@ -36,6 +40,7 @@ void main() {
       addTearDown(tester.platformDispatcher.clearAllTestValues);
       await editor.open(window);
 
+      editor.chooser.next = await tester.runAsync(() => pictureFile(60, 40));
       Future<void> visitEveryTab() async {
         if (WindowLayout.of(window) == WindowLayout.wide) return;
         for (final tab in const ['Picture', 'Dots', 'Frame', 'Link']) {
@@ -59,11 +64,23 @@ void main() {
         await visitEveryTab();
       }
 
+      // As many pictures as the app keeps.
+      for (var n = 1; n <= OwnPictureRepository.limit; n++) {
+        editor.pictures.add(const PictureUploadPressed());
+        await editor.waitUntil(
+          'picture $n is in',
+          () => editor.pictures.state.pictures.length == n,
+        );
+      }
+      await editor.settle();
+      await visitEveryTab();
+
       tester.view.viewInsets = FakeViewPadding(bottom: window.height * 0.5);
       await editor.settle();
       await visitEveryTab();
       // Anything that did not fit would have been reported by now.
       expect(tester.takeException(), isNull);
+      await tester.pump(NoticeBloc.visibleFor);
       await editor.waitForScan();
     });
   }
