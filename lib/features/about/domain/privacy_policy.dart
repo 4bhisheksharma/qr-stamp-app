@@ -1,5 +1,6 @@
 /// What the app says about privacy. Google Play wants this inside the app as well as on a web page,
-/// so after a change here, also change assets/play_store/privacy_policy.html.
+/// so after a change here, also change https://qr.abhishek-sharma.com.np/privacy, which is
+/// `privacy.html` in the repository of the website.
 const privacyPolicy = <({String title, String text})>[
   (
     title: 'Nothing is collected',

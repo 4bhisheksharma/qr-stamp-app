@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show LicensePage;
@@ -20,15 +18,5 @@ void main() {
     }
     await editor.tap(control('Licences'));
     expect(find.byType(LicensePage), findsOneWidget);
-  });
-
-  test('says the same as the web page for Google Play', () {
-    final page = File('assets/play_store/privacy_policy.html')
-        .readAsStringSync()
-        .replaceAll(RegExp(r'\s+'), ' ');
-    for (final (:title, :text) in privacyPolicy) {
-      expect(page, contains(title));
-      expect(page, contains(text));
-    }
   });
 }
