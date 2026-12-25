@@ -1,0 +1,45 @@
+import 'dart:async';
+import 'dart:typed_data';
+import 'dart:ui';
+
+import 'package:qr_stamp/core/paper/paper_grain.dart';
+
+/// Paper grain that any drawing can lay over itself. The page and the stamp share one.
+class PaperTexture {
+  /// Side of one tile, in scene units or logical pixels.
+  static const double _tileSide = 300;
+
+  late final ImageShader _shader;
+  Future<void>? _loading;
+
+  Future<void> load() => _loading ??= _load();
+
+  Future<void> _load() async {
+    final decoded = Completer<Image>();
+    decodeImageFromPixels(
+      PaperGrain.draw(),
+      PaperGrain.side,
+      PaperGrain.side,
+      PixelFormat.rgba8888,
+      decoded.complete,
+    );
+    const scale = _tileSide / PaperGrain.side;
+    _shader = ImageShader(
+      await decoded.future,
+      TileMode.repeated,
+      TileMode.repeated,
+      (Float64List(16)
+        ..[0] = scale
+        ..[5] = scale
+        ..[10] = 1
+        ..[15] = 1),
+      filterQuality: FilterQuality.medium,
+    );
+  }
+
+  /// A paint that covers a shape in grain. Only usable after [load].
+  Paint paint({double strength = 1, BlendMode blendMode = BlendMode.srcOver}) => Paint()
+    ..shader = _shader
+    ..color = Color.fromRGBO(0, 0, 0, strength)
+    ..blendMode = blendMode;
+}
